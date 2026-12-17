@@ -1,0 +1,18 @@
+{
+  "drive_folder_id": "12lVk-TZvv-utwVn_yAYMyI__ER6qsXmI",
+  "repeat_after_days": 7,
+  "required_hashtags": [
+    "#popahair",
+    "#vietnamesehumanhair"
+  ],
+  "accounts": {
+    "popahair_vietnam": {
+      "token_env": "IG_TOKEN_POPAHAIR",
+      "contact": {}
+    },
+    "sally_popahairvietnam": {
+      "token_env": "IG_TOKEN_SALLY",
+      "contact": {}
+    }
+  }
+}
