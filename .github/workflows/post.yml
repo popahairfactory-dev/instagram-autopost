@@ -1,0 +1,56 @@
+{
+ "name": "Post to Instagram",
+ "on": {
+  "schedule": [
+   {
+    "cron": "0 13 * * *"
+   },
+   {
+    "cron": "0 18 * * *"
+   },
+   {
+    "cron": "0 0 * * *"
+   }
+  ],
+  "workflow_dispatch": {}
+ },
+ "permissions": {
+  "contents": "write"
+ },
+ "concurrency": "instagram-post",
+ "jobs": {
+  "post": {
+   "runs-on": "ubuntu-latest",
+   "timeout-minutes": 40,
+   "steps": [
+    {
+     "uses": "actions/checkout@v4"
+    },
+    {
+     "uses": "actions/setup-python@v5",
+     "with": {
+      "python-version": "3.12"
+     }
+    },
+    {
+     "name": "Install tools",
+     "run": "sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg && pip install -q pillow pillow-heif"
+    },
+    {
+     "name": "Post next photo/video on each account",
+     "env": {
+      "GITHUB_TOKEN": "${{ github.token }}",
+      "IG_TOKEN_POPAHAIR": "${{ secrets.IG_TOKEN_POPAHAIR }}",
+      "IG_TOKEN_SALLY": "${{ secrets.IG_TOKEN_SALLY }}"
+     },
+     "run": "python post.py"
+    },
+    {
+     "name": "Remember what was posted",
+     "if": "always()",
+     "run": "git config user.name autopost-bot && git config user.email autopost-bot@users.noreply.github.com && (git add state/ || true) && (git diff --cached --quiet || (git commit -m posted && git pull --rebase -q && git push))"
+    }
+   ]
+  }
+ }
+}
