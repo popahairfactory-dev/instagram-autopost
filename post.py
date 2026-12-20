@@ -68,6 +68,10 @@ def api(method, path, params):
 _targets = {}
 
 
+class TokenError(RuntimeError):
+    """The account's token is not accepted: no file is to blame."""
+
+
 def account_target(token):
     """Return (API host, Instagram account id or 'me') for this token.
     Instagram-login tokens use graph.instagram.com and /me.
@@ -80,11 +84,11 @@ def account_target(token):
             try:
                 data = json.loads(http(f"{FB_API}/me/assigned_instagram_accounts?{q}"))["data"]
             except urllib.error.HTTPError as e:
-                raise RuntimeError(
+                raise TokenError(
                     "Token rejected by Facebook (make a new token in Meta Business > System users, "
                     f"then update the GitHub secret): {e.code} {e.read().decode()[:400]}") from None
             if not data:
-                raise RuntimeError("Token works but no Instagram account is assigned to it "
+                raise TokenError("Token works but no Instagram account is assigned to it "
                                    "(Meta Business > System users > Assign assets)")
             _targets[token] = (FB_API, data[0]["id"])
     return _targets[token]
@@ -837,6 +841,13 @@ def main():
         if not args.dry_run and not os.environ.get(acc["token_env"]):
             print(f"[{account}] no token ({acc['token_env']}) yet - skipped")
             continue
+        if not args.dry_run:
+            try:  # check the token first, before any video work
+                account_target(os.environ[acc["token_env"]])
+            except Exception as e:
+                errors += 1
+                print(f"[{account}] TOKEN PROBLEM: {e}", file=sys.stderr)
+                continue
         state = load_state(account)
         state.setdefault("failed", {})
         # A file that failed recently is skipped for 3 days, so one bad file never blocks the account.
@@ -854,7 +865,7 @@ def main():
                 break
             except Exception as e:
                 errors += 1
-                failed_items = getattr(e, "items", [])
+                failed_items = [] if isinstance(e, TokenError) else getattr(e, "items", [])
                 print(f"[{account}] FAILED (attempt {attempt + 1}): {e}", file=sys.stderr)
                 for it in failed_items[:1]:  # blame the main file, try another one
                     bad.add(it["id"])
