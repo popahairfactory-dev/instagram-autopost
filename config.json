@@ -1,6 +1,12 @@
 {
   "drive_folder_id": "12lVk-TZvv-utwVn_yAYMyI__ER6qsXmI",
   "repeat_after_days": 7,
+  "montage": true,
+  "clips_per_reel": 4,
+  "long_video_seconds": 8,
+  "max_reel_seconds": 40,
+  "video_text": true,
+  "brand_text": "POPAHAIR  VIETNAM",
   "required_hashtags": [
     "#popahair",
     "#vietnamesehumanhair"
