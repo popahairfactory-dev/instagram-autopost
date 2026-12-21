@@ -72,6 +72,18 @@ class TokenError(RuntimeError):
     """The account's token is not accepted: no file is to blame."""
 
 
+def token_for(acc):
+    """The account's token: its own env variable, or the same name inside ALL_SECRETS (JSON of every
+    repository secret, so a new account only needs a new secret, no workflow change)."""
+    name = acc["token_env"]
+    if os.environ.get(name):
+        return os.environ[name]
+    try:
+        return json.loads(os.environ.get("ALL_SECRETS") or "{}").get(name, "")
+    except ValueError:
+        return ""
+
+
 CURRENT_ACCOUNT = None  # Instagram username being posted to (one token can reach several accounts)
 
 
@@ -830,7 +842,7 @@ def post_one(account, acc, cfg, captions, files, music, state, idx, dry_run):
         path = shrink_if_needed(path)
         url = host_on_media_branch([path])[path]
         urls = [url] + ([] if montage else [drive_download_url(item["id"])])
-        media_id = publish(os.environ[acc["token_env"]], urls, caption, video)
+        media_id = publish(token_for(acc), urls, caption, video)
     except Exception as e:
         e.items = list(items)
         raise
@@ -858,13 +870,13 @@ def main():
     for idx, (account, acc) in enumerate(cfg["accounts"].items()):
         if args.account and account != args.account:
             continue
-        if not args.dry_run and not os.environ.get(acc["token_env"]):
+        if not args.dry_run and not token_for(acc):
             print(f"[{account}] no token ({acc['token_env']}) yet - skipped")
             continue
         if not args.dry_run:
             try:  # check the token first, before any video work
                 CURRENT_ACCOUNT = account
-                account_target(os.environ[acc["token_env"]], account)
+                account_target(token_for(acc), account)
             except Exception as e:
                 errors += 1
                 print(f"[{account}] TOKEN PROBLEM: {e}", file=sys.stderr)
