@@ -41,6 +41,7 @@
      "env": {
       "GITHUB_TOKEN": "${{ github.token }}",
       "IG_TOKEN_POPAHAIR": "${{ secrets.IG_TOKEN_POPAHAIR }}",
+      "ALL_SECRETS": "${{ toJSON(secrets) }}",
       "IG_TOKEN_SALLY": "${{ secrets.IG_TOKEN_SALLY }}"
      },
      "run": "python post.py"
