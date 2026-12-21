@@ -19,6 +19,10 @@
     "sally_popahairvietnam": {
       "token_env": "IG_TOKEN_SALLY",
       "contact": {}
+    },
+    "luxuryvietnamesehair.wholesale": {
+      "token_env": "IG_TOKEN_POPAHAIR",
+      "contact": {}
     }
   },
   "end_card_lines": [

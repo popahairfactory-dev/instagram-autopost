@@ -51,7 +51,7 @@ def http(url, data=None, method=None, timeout=120):
 def api(method, path, params):
     """`path` may start with "me/": it is rewritten to the right account for the token type."""
     token = params["access_token"]
-    base, ig_id = account_target(token)
+    base, ig_id = account_target(token, CURRENT_ACCOUNT)
     if path.startswith("me/"):
         path = f"{ig_id}/{path[3:]}"
     body = urllib.parse.urlencode(params)
@@ -72,13 +72,17 @@ class TokenError(RuntimeError):
     """The account's token is not accepted: no file is to blame."""
 
 
-def account_target(token):
+CURRENT_ACCOUNT = None  # Instagram username being posted to (one token can reach several accounts)
+
+
+def account_target(token, username=None):
     """Return (API host, Instagram account id or 'me') for this token.
     Instagram-login tokens use graph.instagram.com and /me.
     Unified-login (system user) tokens use graph.facebook.com and the Instagram account id."""
-    if token not in _targets:
+    key = (token, username)
+    if key not in _targets:
         if token.startswith("IG"):
-            _targets[token] = (IG_API, "me")
+            _targets[key] = (IG_API, "me")
         else:
             q = urllib.parse.urlencode({"access_token": token, "fields": "id,username"})
             try:
@@ -90,8 +94,12 @@ def account_target(token):
             if not data:
                 raise TokenError("Token works but no Instagram account is assigned to it "
                                    "(Meta Business > System users > Assign assets)")
-            _targets[token] = (FB_API, data[0]["id"])
-    return _targets[token]
+            match = [d for d in data if username and d.get("username", "").lower() == username.lower()]
+            if username and not match:
+                raise TokenError(f"Token can reach {[d.get('username') for d in data]} but not @{username} "
+                                 "(Meta Business > System users > Assign assets)")
+            _targets[key] = (FB_API, (match or data)[0]["id"])
+    return _targets[key]
 
 
 def now():
@@ -834,6 +842,7 @@ def post_one(account, acc, cfg, captions, files, music, state, idx, dry_run):
 
 
 def main():
+    global CURRENT_ACCOUNT
     ap = argparse.ArgumentParser()
     ap.add_argument("--account")
     ap.add_argument("--dry-run", action="store_true")
@@ -854,7 +863,8 @@ def main():
             continue
         if not args.dry_run:
             try:  # check the token first, before any video work
-                account_target(os.environ[acc["token_env"]])
+                CURRENT_ACCOUNT = account
+                account_target(os.environ[acc["token_env"]], account)
             except Exception as e:
                 errors += 1
                 print(f"[{account}] TOKEN PROBLEM: {e}", file=sys.stderr)
