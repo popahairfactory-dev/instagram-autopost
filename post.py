@@ -344,7 +344,7 @@ def text_filter(overlay, account, dur):
         return (f"drawtext=fontfile={f[font]}:textfile={tf}:fontsize={size}:fontcolor={color}:"
                 f"shadowcolor=black@0.55:shadowx=2:shadowy=3:x=(w-text_w)/2:y={y}:enable='{enable}'{extra}")
 
-    end_card = dur >= 8
+    end_card = dur >= 6
     end_at = dur - 2.5 if end_card else 10 ** 6
     parts = []
     # 1) Hook: big condensed headline, fades in and out during the first 5 seconds
@@ -365,9 +365,17 @@ def text_filter(overlay, account, dur):
     if end_card:
         e = f"gte(t,{end_at:.2f})"
         parts.append(f"drawbox=x=0:y=0:w=iw:h=ih:color=black@0.55:t=fill:enable='{e}'")
-        parts.append(text("DM US TO ORDER", "display", "w/10", "white", "h*0.40", e))
-        parts.append(text(f"@{account}", "sans", "w/22", "white", "h*0.40+w/7", e))
-        parts.append(text("Worldwide shipping  |  Factory price", "serif", "w/20", GOLD, "h*0.40+w/4.3", e))
+        lines = overlay.get("end_lines")
+        if lines:  # company info card: first line big, the rest smaller (e.g. WhatsApp number)
+            parts.append(text(lines[0], "display", "w/11", "white", "h*0.36", e))
+            styles = [("sans", "w/18", GOLD), ("sans", "w/22", "white"), ("serif", "w/22", "white")]
+            for i, line in enumerate(lines[1:4]):
+                font, size, color = styles[i]
+                parts.append(text(line, font, size, color, f"h*0.36+w/7+{i}*w/11", e))
+        else:
+            parts.append(text("DM US TO ORDER", "display", "w/10", "white", "h*0.40", e))
+            parts.append(text(f"@{account}", "sans", "w/22", "white", "h*0.40+w/7", e))
+            parts.append(text("Worldwide shipping  |  Factory price", "serif", "w/20", GOLD, "h*0.40+w/4.3", e))
     return grade + "," + ",".join(parts)
 
 
@@ -788,9 +796,11 @@ def post_one(account, acc, cfg, captions, files, music, state, idx, dry_run):
         return items
     track = draw(state, "music", music) if (music and video) else None
     overlay = None
+    if video and cfg.get("end_card_lines"):
+        overlay = {"end_lines": [plain(x) for x in cfg["end_card_lines"] if plain(x)]}
     if video and cfg.get("video_text", True):
         hook = plain(caption.split("\n")[0])
-        overlay = {"brand": cfg.get("brand_text", "POPAHAIR  VIETNAM")}
+        overlay = dict(overlay or {}, brand=cfg.get("brand_text", "POPAHAIR  VIETNAM"))
         if hook:
             overlay["hook"] = hook
         label = PRODUCT_LABEL.get(product_of(item, captions))

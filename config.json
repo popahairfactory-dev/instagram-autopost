@@ -5,7 +5,7 @@
   "clips_per_reel": 4,
   "long_video_seconds": 8,
   "max_reel_seconds": 40,
-  "video_text": true,
+  "video_text": false,
   "brand_text": "POPAHAIR  VIETNAM",
   "required_hashtags": [
     "#popahair",
@@ -20,5 +20,10 @@
       "token_env": "IG_TOKEN_SALLY",
       "contact": {}
     }
-  }
+  },
+  "end_card_lines": [
+    "POPAHAIR VIETNAM",
+    "Vietnamese human hair factory",
+    "Worldwide shipping"
+  ]
 }
