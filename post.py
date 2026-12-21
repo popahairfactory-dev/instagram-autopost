@@ -197,7 +197,8 @@ def product_of(item, captions):
 
 
 # Words that tie a sentence or hashtag to one product / one hair texture.
-PRODUCT_WORDS = {"wig": ["wig", "glueless", "bob ", "cap size"], "bundle": ["bundle", "weft", "sew-in", "sewin", "weave"],
+PRODUCT_WORDS = {"wig": ["wig", "glueless", "bob ", "cap size", "in minutes", "leave out", "leave-out",
+                         "put it on", "out of the box", "straps", " unit"], "bundle": ["bundle", "weft", "sew-in", "sewin", "weave"],
                  "closure_frontal": ["closure", "frontal"]}
 TEXTURES = [  # (texture, folder/file-name keywords, words in text) - checked in this order
     ("deepwave", ["deep wave", "deepwave", "deep-wave"], ["deep wave", "deepwave"]),
@@ -229,7 +230,7 @@ def fits(text, product, texture):
     for prod, words in PRODUCT_WORDS.items():
         if prod != product and any(w in t for w in words):
             return False
-    if product == "bundle" and any(w in t for w in ("lace", "hairline", "pre-plucked")):
+    if product in ("bundle", None) and any(w in t for w in ("lace", "hairline", "pre-plucked")):
         return False
     found = [tex for tex, _, words in TEXTURES if any(w in t for w in words)]
     if "deepwave" in found and "wave" in found:
