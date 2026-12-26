@@ -71,6 +71,9 @@
   ],
   "1ki52SXdTNVA0utLtawJa51Ya_zA54nhR": [
    "2026-12-26T00:42:38+00:00"
+  ],
+  "1cjcmWYY5zEMRWPB06aNRt1ZNehdPKRee": [
+   "2026-12-26T13:40:16+00:00"
   ]
  },
  "decks": {
@@ -159,11 +162,7 @@
    50,
    8
   ],
-  "cta": [
-   8,
-   6,
-   11
-  ],
+  "cta": [],
   "hashtags_bundle": [
    3,
    7,
@@ -171,8 +170,7 @@
    0
   ],
   "bodies_p_bundle_any": [
-   0,
-   1
+   0
   ],
   "hooks_v_bundle_any": [
    18,
@@ -197,10 +195,7 @@
    22,
    32,
    16,
-   44,
-   40,
-   0,
-   26
+   44
   ],
   "bodies_general_any": [
    3,
@@ -267,15 +262,13 @@
    4,
    6,
    2,
-   9,
-   5,
-   7
+   9
   ]
  },
  "failed": {
   "16g6AJtbeht3WXrLOJ7W224M2k8sXVfNj": "2026-12-25T18:41:15+00:00",
-  "1661evmtgZpHSSPyjeA-8uTDL3avQXS3g": "2026-12-23T00:42:00+00:00",
-  "1sCkALuyGCMjdycblr4nlFQjcKwLhLE4J": "2026-12-23T00:42:16+00:00",
+  "1661evmtgZpHSSPyjeA-8uTDL3avQXS3g": "2026-12-26T13:38:03+00:00",
+  "1sCkALuyGCMjdycblr4nlFQjcKwLhLE4J": "2026-12-26T13:38:21+00:00",
   "1dKvd4thw6McmxhkK4hUTNBylCYDTtXwW": "2026-12-23T18:44:47+00:00",
   "1Tem92HrQ1o09YLeJHb_R41uLiP90iAdf": "2026-12-23T18:44:51+00:00"
  }
